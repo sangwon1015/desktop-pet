@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   windows:
     runs-on: windows-latest
@@ -20,3 +22,11 @@ jobs:
         with:
           name: NyangMeong-exe
           path: desktop/dist/NyangMeong.exe
+      - name: Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp desktop/dist/NyangMeong.exe DesktopPet.exe
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest DesktopPet.exe --title "바탕화면 펫 최신 버전" --notes "DesktopPet.exe 하나만 받아서 더블클릭하면 돼요."
